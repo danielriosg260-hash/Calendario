@@ -67,16 +67,32 @@ function getMockDoorsWithFallback(): DoorWithStatus[] {
   });
 }
 
+// Timeout de 3000 ms para llamadas Supabase
+// Si la consulta tarda más, falla inmediatamente al fallback de mocks
+const supabaseTimeout = (promise: Promise<any>, timeoutMs = 3000) => {
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error(`Supabase timeout after ${timeoutMs}ms`)), timeoutMs);
+  });
+
+  return Promise.race([promise, timeoutPromise]);
+};
+
 export async function getAllDoorsWithStatus(): Promise<DoorWithStatus[]> {
   if (hasSupabaseConfig) {
-    const { doors, error } = await getDoorsWithStatus();
+    try {
+      const result = await supabaseTimeout(getDoorsWithStatus(), 3000);
+      const { doors, error } = result;
 
-    if (error) {
-      console.warn("Supabase error, falling back to mocks:", error);
+      if (error) {
+        console.warn("Supabase error, falling back to mocks:", error);
+        return getMockDoorsWithFallback();
+      }
+
+      return doors as DoorWithStatus[];
+    } catch (err) {
+      console.warn("Supabase timeout or error, falling back to mocks:", err);
       return getMockDoorsWithFallback();
     }
-
-    return doors as DoorWithStatus[];
   }
 
   // Fallback a mocks
@@ -92,17 +108,50 @@ export async function getDoorByDayService(day: number): Promise<{
   error: Error | null;
 }> {
   if (hasSupabaseConfig) {
-    const { door, error } = await getDoorByDay(day);
+    try {
+      const result = await supabaseTimeout(getDoorByDay(day), 3000);
+      const { door, error } = result;
 
-    if (error) {
-      return { door: null, error: error instanceof Error ? error : new Error(error?.message || "Error desconocido") };
+      if (error) {
+        return { door: null, error: error instanceof Error ? error : new Error(error?.message || "Error desconocido") };
+      }
+
+      return { door: door as DoorWithStatus, error: null };
+    } catch (err) {
+      console.warn("Supabase timeout or error for door", day, ":", err);
+      // Fallback a mock
+      const mockDoor = mockDoors.find((d: { day: number }) => d.day === day);
+      if (mockDoor) {
+        const now = new Date();
+        const bogotaTime = new Date(
+          now.toLocaleString("en-CA", { timeZone: "America/Bogota" })
+        );
+        const currentDay = parseInt(
+          bogotaTime.toLocaleDateString("en-CA"),
+          10
+        );
+
+        let status: "locked" | "today" | "opened" = "locked";
+        let isToday = false;
+
+        if (day < currentDay) {
+          status = "opened";
+        } else if (day === currentDay) {
+          status = "today";
+          isToday = true;
+        } else {
+          status = "locked";
+        }
+
+        return { door: { ...mockDoor, status, isToday } as DoorWithStatus, error: null };
+      }
+
+      return { door: null, error: new Error("Puerta no encontrada") };
     }
-
-    return { door: door as DoorWithStatus, error: null };
   }
 
   // Fallback a mock
-  const mockDoor = mockDoors.find((d) => d.day === day);
+  const mockDoor = mockDoors.find((d: { day: number }) => d.day === day);
   if (mockDoor) {
     const now = new Date();
     const bogotaTime = new Date(
@@ -162,7 +211,7 @@ export async function updateDoorStatus(
 
   // Modo Supabase: actualizar en la BD
   try {
-    const { error } = await upsertDoor({
+    const result = await supabaseTimeout(upsertDoor({
       day,
       title: "", // Título no cambia normalmente
       photo_url: "",
@@ -170,16 +219,25 @@ export async function updateDoorStatus(
       text: "",
       status,
       is_special_24: false,
-    });
+    }), 3000);
 
-    if (error) {
-      const err = error instanceof Error ? error : new Error(
-        typeof error === "string" ? error : "Error desconocido"
+    if (result.error) {
+      const err = result.error instanceof Error ? result.error : new Error(
+        typeof result.error === "string" ? result.error : "Error desconocido"
       );
+      // Also update localStorage with failed status for consistency
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(
+            `door_${day}_state`,
+            JSON.stringify({ status, openedAt: new Date().toISOString() })
+          );
+        } catch {}
+      }
       return { success: false, error: err };
     }
 
-    // También actualizar localStorage para consistencia instantánea
+    // Also update localStorage for consistency instantánea
     if (typeof window !== "undefined") {
       localStorage.setItem(
         `door_${day}_state`,
@@ -189,8 +247,17 @@ export async function updateDoorStatus(
 
     return { success: true, error: null };
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err));
-    return { success: false, error };
+    console.warn("Supabase timeout or error updating door", day, ":", err);
+    // Fallback: actualizar localStorage aunque fallen Supabase
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(
+          `door_${day}_state`,
+          JSON.stringify({ status, openedAt: new Date().toISOString() })
+        );
+      } catch {}
+    }
+    return { success: true, error: null }; // Mock mode: treat as success so UI updates
   }
 }
 

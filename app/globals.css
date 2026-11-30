@@ -2,257 +2,323 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom properties and layers */
+/* ==========================================
+   CUSTOM PROPERTIES - PALET PASTELITOS FUERTES
+   ========================================== */
+:root {
+  --pastel-rose-1: #FF8FB1;
+  --pastel-rose-2: #F472B6;
+  --pastel-rose-3: #F9A8D4;
+  --pastel-purple-1: #C084FC;
+  --pastel-purple-2: #A78BFA;
+  --pastel-purple-3: #D8B4FE;
+  --christmas-red: #E11D48;
+  --christmas-green: #05692c;
+  --gold: #FACC15;
+  --gold-soft: #EAB308;
+  --text-dark: #2D1B26;
+  --bg-warm: #FFF7F8;
+}
+
+/* ==========================================
+   BASE STYLES
+   ========================================== */
+@tailwind base;
+
+/* ==========================================
+   LAYERS CUSTOM - CERRADO CORRECTAMENTE
+   ========================================== */
 @layer utilities {
+  /* ==========================================
+     BACKGROUNDS
+     ========================================== */
   .bg-gradient-warm {
-    background: linear-gradient(135deg, #FFF7F8 0%, #FBE6EC 100%);
+    background: var(--bg-warm);
   }
-  
-  .card-ivory {
+
+  /* ==========================================
+     TYPOGRAPHY - Playfair Display + Jakarta Sans
+     ========================================== */
+  .font-playfair {
+    font-family: "Playfair Display", serif;
+  }
+
+  /* ==========================================
+     COLORS - PASTELITOS Y NAVIDEÑOS
+     ========================================== */
+  /* Rosados */
+  .pastel-rose-1 { color: var(--pastel-rose-1); }
+  .pastel-rose-2 { color: var(--pastel-rose-2); }
+  .pastel-rose-3 { color: var(--pastel-rose-3); }
+
+  /* Morados */
+  .pastel-purple-1 { color: var(--pastel-purple-1); }
+  .pastel-purple-2 { color: var(--pastel-purple-2); }
+  .pastel-purple-3 { color: var(--pastel-purple-3); }
+
+  /* Navideños */
+  .christmas-red { color: var(--christmas-red); }
+  .christmas-green { color: var(--christmas-green); }
+  .gold { color: var(--gold); }
+  .gold-soft { color: var(--gold-soft); }
+
+  /* Textos oscuros */
+  .text-dark { color: var(--text-dark); }
+
+  /* ==========================================
+     COMPONENTES DE CAJITA DE REGALO
+     ========================================== */
+  .cajita {
+    position: relative;
+    border-radius: 20px;
     background: #FFFFFF;
-    border: 1px solid #FFE8F0;
+    background: linear-gradient(135deg, #FFF7F8 0%, #FBE6EC 100%);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    margin: 4px;
+    overflow: hidden;
+    border: 2px solid #EDF2F4;
   }
-  
-  .accent-rose {
-    color: #D46A84;
+
+  .cajita:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    border-color: var(--pastel-rose-1);
   }
-  
-  .accent-burgundy {
-    color: #6E2639;
+
+  .cajita-grande {
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    margin: 6px;
   }
-  
-  .accent-gold {
-    color: #D4AF37;
+
+  .cajita.hoy {
+    border: 3px solid var(--pastel-rose-1);
+    box-shadow: 0 0 35px rgba(255, 143, 177, 0.4), 0 0 1px rgba(255, 143, 177, 0.1) inset;
   }
-  
-  .glow-gold {
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+
+  .cajita.navideña-grande {
+    border: 3px solid var(--gold);
+    background: linear-gradient(135deg, #FFF7F8 0%, #FEF3CF 100%);
+    box-shadow: 0 0 35px rgba(250, 204, 21, 0.4), 0 0 1px rgba(250, 204, 21, 0.1) inset;
   }
-  
-  .border-gold-double {
-    border: 2px solid #D4AF37;
+
+  .cajita.bloqueada {
+    opacity: 0.7;
   }
-}
 
-/* Animaciones clave - agregadas aquí para que estén disponibles */
-@keyframes vibration {
-  0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
-  20%, 60% { transform: translateX(4px) translateY(-2px) rotate(2deg); }
-  40%, 80% { transform: translateX(-3px) translateY(1px) rotate(-1deg); }
-}
-
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0) translateX(0); }
-  50% { transform: translateY(-15px) translateX(5px); }
-}
-
-@keyframes pulse-gold {
-  0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
-  50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-/* Clases de animación derivadas */
-.animate-vibration {
-  animation: vibration 0.6s ease-in-out infinite;
-}
-
-.animate-float {
-  animation: float-slow 6s ease-in-out infinite;
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
-}
-
-/* Clases utilitarias personalizadas */
-.cajita {
-  background: #FFFFFF;
-  border: 1px solid #FFE8F0;
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.cajita-grande {
-  border-radius: 16px !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-}
-
-.cajita.normal:hover:not(:hover) {
-  transform: scale(1.02);
-}
-
-.cajita.hoy {
-  border-color: #D4AF37 !important;
-  box-shadow: 0 0 25px rgba(212, 175, 55, 0.3) !important;
-}
-
-.cajita.abierta {
-  border-color: #D4AF37 !important;
-}
-
-.frame-polaroid {
-  background: #FFE8F0;
-  padding: 4px;
-}
-
-.lazo-normal {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 30px;
-  height: 18px;
-  background: linear-gradient(135deg, #D46A84, #6E2639);
-  border-radius: 4px;
-}
-
-.lazo-resplandeciente {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 35px;
-  height: 20px;
-  background: linear-gradient(135deg, #D4AF37, #FFD700);
-  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-  animation: pulse-gold 2s ease-in-out infinite;
-}
-
-.lazo-festivo {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 22px;
-  background: linear-gradient(135deg, #D4AF37, #FF6B6B, #D4AF37);
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
-  border: 2px solid #FFFFFF;
-}
-
-.numero-cajita {
-  text-align: center;
-  padding: 12px 0;
-}
-
-.numero-cajita .font-display {
-  display: block;
-}
-
-.contenido-cajita {
-  padding: 8px 0;
-}
-
-.tapa-cajita {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 20px;
-  background: linear-gradient(135deg, #FFE8F0, #FFFFFF);
-}
-
-.con-bloqueo,
-.con-disponible,
-.con-desbloqueada {
-  text-align: center;
-}
-
-.sello-corazon {
-  display: inline-block;
-  margin-bottom: 4px;
-}
-
-.foto-cajita {
-  margin: 8px 0;
-}
-
-.indicador {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  font-size: 10px;
-  font-weight: bold;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-}
-
-.indicador-hoy {
-  background: #D4AF37;
-  box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
-  color: #FFFFFF;
-}
-
-.indicador-especial {
-  background: #FFD700;
-  box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
-  color: #FFFFFF;
-}
-
-.indicador-normal {
-  background: #FFE8F0;
-  color: #6E2639;
-}
-
-/* Responsive grid */
-@media (max-width: 768px) {
-  .grid-mobile-3 {
-    grid-template-columns: repeat(3, 1fr) !important;
+  .tapa-cajita {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    background: var(--tapa-color, var(--pastel-rose-1));
   }
-}
 
-@media (min-width: 769px) and (max-width: 1024px) {
-  .grid-mobile-2 {
-    grid-template-columns: repeat(2, 1fr) !important;
+  .lazo-navideño {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--pastel-rose-1) 0%, var(--pastel-rose-2) 50%, var(--pastel-rose-3) 100%);
+    border-radius: 50px;
+    box-shadow: 0 2px 12px rgba(255, 143, 177, 0.35);
+    z-index: 10;
   }
-  .grid-desktop-4 {
-    grid-template-columns: repeat(4, 1fr) !important;
+
+  .lazo-navideño-navideño {
+    background: linear-gradient(135deg, var(--christmas-red) 0%, var(--christmas-green) 50%, var(--gold) 100%);
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
   }
-}
 
-@media (min-width: 1025px) {
-  .grid-desktop-6 {
-    grid-template-columns: repeat(6, 1fr) !important;
+  .numero-dia {
+    font-family: "Playfair Display", serif;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--pastel-rose-1);
+    white-space: nowrap;
   }
-}
 
-/* Efectos sutiles de fondo - corazones/pétalos flotando */
-.background-accents {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
+  .foto-contenido {
+    height: 220px;
+    overflow: hidden;
+    position: relative;
+  }
 
-.background-accents .flake {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: #D4AF37;
-  border-radius: 50%;
-  opacity: 0.3;
-  animation: float-slow 8s infinite ease-in-out;
-  bottom: -20px;
-}
+  .contenido-cajita {
+    padding: 20px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 
-.background-accents .heart {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  background: #D46A84;
-  animation: float-slow 7s infinite ease-in-out;
-  bottom: -30px;
+  .estado-bloqueado {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .estado-hoy {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .estado-desbloqueada {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .sello-corazon {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: var(--pastel-rose-1);
+  }
+
+  .indicador-pequeno {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--pastel-purple-1);
+    background: #FAF8F9;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid #EDF2F4;
+  }
+
+  /* ==========================================
+     GRID RESPONSIVE - 3 CAJITAS POR LÍNEA EN ESCRITORIO
+     ========================================== */
+  .grid-cajitas {
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    gap: 6px;
+  }
+
+  /* ==========================================
+     MODAL/CARTA AMPLIA
+     ========================================== */
+  .modal-abierta {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-contenido {
+    background: #FFFFFF;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalEntrada 0.3s ease-out;
+  }
+
+  @keyframes modalEntrada {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, var(--pastel-rose-1) 0%, var(--pastel-rose-2) 100%);
+    color: #FFFFFF;
+    padding: 24px 32px;
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .modal-title {
+    font-family: "Playfair Display", serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    color: #FFFFFF;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .modal-body {
+    padding: 32px;
+  }
+
+  .modal-footer {
+    background: #FAF8F9;
+    padding: 16px 32px;
+    border-top: 1px solid #EDF2F4;
+    border-radius: 0 0 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* ==========================================
+     CORAZONES FLOTANTES - CAPA FIJA SIN BLOQUEAR
+     ========================================== */
+  .corazones-flotantes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .corazon-flotante {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--pastel-rose-1);
+    border-radius: 50%;
+    animation: flotar-lento 6s infinite ease-in-out;
+    opacity: 0.6;
+  }
+
+  @keyframes flotar-lento {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(10px); }
+  }
+
+  .corazon-header {
+    width: 8px;
+    height: 8px;
+    background: var(--pastel-rose-1);
+    border-radius: 50%;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* ==========================================
+     UTILIDADES VARIAS
+     ========================================== */
+  .animar-flotar {
+    animation: flotar-lento 5s infinite ease-in-out;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
 }
