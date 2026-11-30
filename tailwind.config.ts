@@ -1,4 +1,4 @@
-export default {
+const config = {
   content: [
     "./app/**/*.{ts,tsx}",
     "./src/**/*.{ts,tsx}",
@@ -44,4 +44,6 @@ export default {
     }
   },
   plugins: []
-}
+};
+
+export default config;

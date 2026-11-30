@@ -1,3 +1,6 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { mockDoors } from "../data/mockDoors";
+
 /**
  * Supabase client configuration.
  * 
@@ -14,9 +17,7 @@ export const createClient = () => {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (url && anonKey) {
-    // @ts-expect-type-error - cliente supabase standard
-    const { createClient } = require("@supabase/supabase-js");
-    return createClient(url, anonKey);
+    return createSupabaseClient(url, anonKey);
   }
 
   // Fallback: retornar null para indicar que usaremos mocks
@@ -30,8 +31,7 @@ export const createServerClient = () => {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (url && serviceKey) {
-    const { createClient } = require("@supabase/supabase-js");
-    return createClient(url, serviceKey, {
+    return createSupabaseClient(url, serviceKey, {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
@@ -50,13 +50,30 @@ export interface Door {
   photo_url: string;
   extra_photos?: string[];
   caption: string;
+  phrase?: string;
+  quote?: string;
   text: string;
   status: "locked" | "today" | "opened";
   is_special_24: boolean;
 }
 
+function getBogotaStatus(day: number, officialNow: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Bogota",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(officialNow);
+  const month = Number(parts.find((part) => part.type === "month")?.value ?? 0);
+  const today = Number(parts.find((part) => part.type === "day")?.value ?? 0);
+
+  if (month < 12) return { status: "locked" as const, isToday: false };
+  if (month > 12 || day < today) return { status: "opened" as const, isToday: false };
+  if (day === today) return { status: "today" as const, isToday: true };
+  return { status: "locked" as const, isToday: false };
+}
+
 // Obtener todas las puertas con su estado actual
-export async function getDoorsWithStatus() {
+export async function getDoorsWithStatus(officialNow: Date) {
   const serverSupa = createServerClient();
 
   if (serverSupa) {
@@ -68,54 +85,28 @@ export async function getDoorsWithStatus() {
 
       if (error && error.code !== "PGRST116") {
         console.error("Error fetching doors from Supabase:", error);
-        return getMockDoorsWithStatus();
+        return getMockDoorsWithStatus(officialNow);
       }
 
-      // Calcular el estado basado en la fecha actual en America/Bogota
-      const now = new Date();
-      const bogotaTime = new Date(
-        now.toLocaleString("en-CA", { timeZone: "America/Bogota" })
-      );
-
-      const currentDay = parseInt(
-        bogotaTime.toLocaleDateString("en-CA"),
-        10
-      );
-
-      const doors = (data || []).map((door: any) => {
-        const dayNum = door.day;
-        let status: "locked" | "today" | "opened" = "locked";
-        let isToday = false;
-
-        if (dayNum < currentDay) {
-          status = "opened";
-        } else if (dayNum === currentDay) {
-          status = "today";
-          isToday = true;
-        } else {
-          status = "locked";
-        }
-
-        return {
-          ...door,
-          status,
-          isToday,
-        };
-      });
+      const rows = (data ?? []) as unknown as Record<string, unknown>[];
+      const doors = rows.map((door) => ({
+        ...door,
+        ...getBogotaStatus(Number(door.day), officialNow),
+      }));
 
       return { doors, error: null };
     } catch (err) {
       console.error("Supabase error, falling back to mocks:", err);
-      return getMockDoorsWithStatus();
+      return getMockDoorsWithStatus(officialNow);
     }
   }
 
   // Fallback automático a mocks
-  return getMockDoorsWithStatus();
+  return getMockDoorsWithStatus(officialNow);
 }
 
 // Obtener una puerta específica por día
-export async function getDoorByDay(day: number) {
+export async function getDoorByDay(day: number, officialNow: Date) {
   const serverSupa = createServerClient();
 
   if (serverSupa) {
@@ -130,39 +121,18 @@ export async function getDoorByDay(day: number) {
         // Día no encontrado en la BD, retornar dato mock
         const mockDoor = mockDoors.find((d: { day: number }) => d.day === day);
         if (mockDoor) {
-          return { door: { ...mockDoor, status: "locked", isToday: false }, error: null };
+          return { door: { ...mockDoor, ...getBogotaStatus(day, officialNow) }, error: null };
         }
         return { door: null, error: { message: "Puerta no encontrada" } };
       }
 
-      // Calcular estado
-      const now = new Date();
-      const bogotaTime = new Date(
-        now.toLocaleString("en-CA", { timeZone: "America/Bogota" })
-      );
-      const currentDay = parseInt(
-        bogotaTime.toLocaleDateString("en-CA"),
-        10
-      );
-
-      let status: "locked" | "today" | "opened" = "locked";
-      let isToday = false;
-
-      if (day < currentDay) {
-        status = "opened";
-      } else if (day === currentDay) {
-        status = "today";
-        isToday = true;
-      } else {
-        status = "locked";
-      }
-
-      return { door: { ...data, status, isToday }, error: null };
+      const row = data as unknown as Record<string, unknown>;
+      return { door: { ...row, ...getBogotaStatus(day, officialNow) }, error: null };
     } catch (err) {
       console.error("Supabase error fetching door:", err);
       const mockDoor = mockDoors.find((d: { day: number }) => d.day === day);
       if (mockDoor) {
-        return { door: { ...mockDoor, status: "locked", isToday: false }, error: null };
+        return { door: { ...mockDoor, ...getBogotaStatus(day, officialNow) }, error: null };
       }
       return { door: null, error: { message: "Error al obtener puerta" } };
     }
@@ -171,7 +141,7 @@ export async function getDoorByDay(day: number) {
   // Fallback a mock
   const mockDoor = mockDoors.find((d: { day: number }) => d.day === day);
   if (mockDoor) {
-    return { door: { ...mockDoor, status: "locked", isToday: false }, error: null };
+    return { door: { ...mockDoor, ...getBogotaStatus(day, officialNow) }, error: null };
   }
   return { door: null, error: { message: "Puerta no encontrada" } };
 }
@@ -217,35 +187,13 @@ export async function upsertDoor(door: {
   return { success: true, error: null };
 }
 
-// Datos mock por defecto (usados cuando no hay Supabase configurado)
-const mockDoors = require("../data/mockDoors").mockDoors;
-
 // Obtener mocks con estado calculado
-function getMockDoorsWithStatus() {
-  const now = new Date();
-  const bogotaTime = new Date(
-    now.toLocaleString("en-CA", { timeZone: "America/Bogota" })
-  );
-  const currentDay = parseInt(
-    bogotaTime.toLocaleDateString("en-CA"),
-    10
-  );
-
-  const doors = mockDoors.map((door: any) => {
-    let status: "locked" | "today" | "opened" = "locked";
-    let isToday = false;
-
-    if (door.day < currentDay) {
-      status = "opened";
-    } else if (door.day === currentDay) {
-      status = "today";
-      isToday = true;
-    } else {
-      status = "locked";
-    }
-
-    return { ...door, status, isToday };
-  });
+function getMockDoorsWithStatus(officialNow: Date) {
+  const doors = mockDoors.map((door) => ({
+    ...door,
+    ...getBogotaStatus(door.day, officialNow),
+  }));
 
   return { doors, error: null };
 }
+

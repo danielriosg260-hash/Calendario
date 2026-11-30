@@ -12,6 +12,7 @@ export interface Door {
   photoUrl: string; // Unsplash or placeholder image
   extraPhotos?: string[]; // For day 24 gallery
   caption: string; // Short caption under the photo
+  phrase?: string; // Frase independiente; caption is used when omitted
   text: string; // Full love letter/text
   status: DoorStatus; // locked, today, or opened
   isSpecial24: boolean; // Whether it's the special day 24
