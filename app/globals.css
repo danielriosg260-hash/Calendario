@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom properties and layers */
+@layer utilities {
+  .bg-gradient-warm {
+    background: linear-gradient(135deg, #FFF7F8 0%, #FBE6EC 100%);
+  }
+  
+  .card-ivory {
+    background: #FFFFFF;
+    border: 1px solid #FFE8F0;
+  }
+  
+  .accent-rose {
+    color: #D46A84;
+  }
+  
+  .accent-burgundy {
+    color: #6E2639;
+  }
+  
+  .accent-gold {
+    color: #D4AF37;
+  }
+  
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+  }
+  
+  .border-gold-double {
+    border: 2px solid #D4AF37;
+  }
+}
+
+/* Animaciones clave - agregadas aquí para que estén disponibles */
+@keyframes vibration {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
+  20%, 60% { transform: translateX(4px) translateY(-2px) rotate(2deg); }
+  40%, 80% { transform: translateX(-3px) translateY(1px) rotate(-1deg); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-15px) translateX(5px); }
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+  50% { box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Clases de animación derivadas */
+.animate-vibration {
+  animation: vibration 0.6s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+/* Clases utilitarias personalizadas */
+.cajita {
+  background: #FFFFFF;
+  border: 1px solid #FFE8F0;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.cajita-grande {
+  border-radius: 16px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+}
+
+.cajita.normal:hover:not(:hover) {
+  transform: scale(1.02);
+}
+
+.cajita.hoy {
+  border-color: #D4AF37 !important;
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.3) !important;
+}
+
+.cajita.abierta {
+  border-color: #D4AF37 !important;
+}
+
+.frame-polaroid {
+  background: #FFE8F0;
+  padding: 4px;
+}
+
+.lazo-normal {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 18px;
+  background: linear-gradient(135deg, #D46A84, #6E2639);
+  border-radius: 4px;
+}
+
+.lazo-resplandeciente {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35px;
+  height: 20px;
+  background: linear-gradient(135deg, #D4AF37, #FFD700);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+.lazo-festivo {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 22px;
+  background: linear-gradient(135deg, #D4AF37, #FF6B6B, #D4AF37);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+  border: 2px solid #FFFFFF;
+}
+
+.numero-cajita {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.numero-cajita .font-display {
+  display: block;
+}
+
+.contenido-cajita {
+  padding: 8px 0;
+}
+
+.tapa-cajita {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: linear-gradient(135deg, #FFE8F0, #FFFFFF);
+}
+
+.con-bloqueo,
+.con-disponible,
+.con-desbloqueada {
+  text-align: center;
+}
+
+.sello-corazon {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.foto-cajita {
+  margin: 8px 0;
+}
+
+.indicador {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.indicador-hoy {
+  background: #D4AF37;
+  box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+  color: #FFFFFF;
+}
+
+.indicador-especial {
+  background: #FFD700;
+  box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+  color: #FFFFFF;
+}
+
+.indicador-normal {
+  background: #FFE8F0;
+  color: #6E2639;
+}
+
+/* Responsive grid */
+@media (max-width: 768px) {
+  .grid-mobile-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .grid-mobile-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .grid-desktop-4 {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  .grid-desktop-6 {
+    grid-template-columns: repeat(6, 1fr) !important;
+  }
+}
+
+/* Efectos sutiles de fondo - corazones/pétalos flotando */
+.background-accents {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.background-accents .flake {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #D4AF37;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: float-slow 8s infinite ease-in-out;
+  bottom: -20px;
+}
+
+.background-accents .heart {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #D46A84;
+  animation: float-slow 7s infinite ease-in-out;
+  bottom: -30px;
+}
