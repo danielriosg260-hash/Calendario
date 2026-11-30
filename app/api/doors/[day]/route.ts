@@ -7,9 +7,10 @@ import { getDoorByDayService } from "@/src/lib/doorsService";
 // Soporta ?preview=true&secret=... para testing
 export async function GET(
   request: Request,
-  { params }: { params: { day: string } }
+  { params }: { params: Promise<{ day: string }> }
 ) {
-  const day = parseInt(params.day, 10);
+  const { day: dayParam } = await params;
+  const day = parseInt(dayParam, 10);
 
   // Validar que day sea un número entre 1 y 24
   if (isNaN(day) || day < 1 || day > 24) {
